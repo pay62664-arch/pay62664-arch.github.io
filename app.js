@@ -125,33 +125,40 @@ function rockField(u, v) {
 }
 
 /* ---------- hero halftone that the cursor pushes ---------- */
-function Halftone(box, canvas, field) {
+function Halftone(box, canvas, field, color) {
   const ctx = canvas.getContext('2d');
-  let W = 0, H = 0, dots = [], mx = -1e4, my = -1e4, raf = 0;
+  let W = 0, H = 0, dots = [], mx = -1e4, my = -1e4, raf = 0, t0 = 0, span = 0;
   function build() {
     const dpr = Math.min(devicePixelRatio || 1, 2), r = canvas.getBoundingClientRect();
     if (!r.width) return;
     W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const g = W < 560 ? 7 : 9; dots = [];
+    const g = W < 560 ? 7 : 8; dots = [];
+    const cx = W / 2, cy = H / 2, far = Math.hypot(cx, cy);
     for (let y = g / 2; y < H; y += g) for (let x = g / 2; x < W; x += g) {
       const d = field(x / W, y / H, W, H);
-      if (d > .05) dots.push({ x, y, r: Math.sqrt(d) * g * .58, ox: 0, oy: 0, s: 1 });
+      if (d > .05) dots.push({ x, y, r: Math.sqrt(d) * g * .58, ox: 0, oy: 0, s: 1, w: Math.hypot(x - cx, y - cy) / far });
     }
-    draw();
+    kick();
   }
-  function draw() {
-    raf = 0; ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0a0a0a'; ctx.beginPath();
-    let moving = false; const R = Math.min(130, W * .22);
+  function draw(now) {
+    raf = 0; ctx.clearRect(0, 0, W, H); ctx.fillStyle = color || '#0a0a0a'; ctx.beginPath();
+    let moving = false; const R = Math.min(140, W * .16);
+    const el = span ? (now || performance.now()) - t0 : 1e9;
     for (const p of dots) {
       let tx = 0, ty = 0, ts = 1;
       const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy);
       if (!RM && d < R) { const k = 1 - d / R, f = k * k * 46; tx = dx / (d || 1) * f; ty = dy / (d || 1) * f; ts = 1 + k * 1.1; }
       p.ox += (tx - p.ox) * .14; p.oy += (ty - p.oy) * .14; p.s += (ts - p.s) * .14;
       if (Math.abs(tx - p.ox) > .15 || Math.abs(ty - p.oy) > .15 || Math.abs(ts - p.s) > .01) moving = true;
-      const rr = p.r * p.s, x = p.x + p.ox, y = p.y + p.oy;
+      /* entrance: dots grow in a ripple that starts at the centre */
+      let a = 1;
+      if (span) { a = clamp((el - p.w * span * .7) / (span * .3), 0, 1); a = easeOut(a); if (a < 1) moving = true; }
+      if (a <= 0) continue;
+      const rr = p.r * p.s * a, x = p.x + p.ox, y = p.y + p.oy;
       ctx.moveTo(x + rr, y); ctx.arc(x, y, rr, 0, 6.2832);
     }
     ctx.fill();
+    if (span && el > span) span = 0;
     if (moving) raf = requestAnimationFrame(draw);
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
@@ -161,13 +168,27 @@ function Halftone(box, canvas, field) {
   build();
   return {
     build,
-    points(n) {
-      const r = canvas.getBoundingClientRect(), out = [];
-      for (let i = 0; i < n && dots.length; i++) { const p = dots[(Math.random() * dots.length) | 0]; out.push([r.left + p.x, r.top + p.y, p.r]); }
-      return out;
-    }
+    hide() { span = 1e9; t0 = performance.now() + 1e9; kick(); },
+    appear(ms) { if (RM) { span = 0; kick(); return; } span = ms; t0 = performance.now(); kick(); }
   };
 }
+
+/* ---------- hero construction lines: three rows and the logo's four squares, drawn on the grid ---------- */
+function buildGeo() {
+  const svg = $('#geo'), box = $('#heroBox');
+  if (!svg || !box) return;
+  const W = box.clientWidth, H = box.clientHeight;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const ps = [];
+  [.25, .5, .75].forEach((k, i) => ps.push([`M0 ${H * k}H${W}`, 'row', i * .08]));
+  const s = Math.min(H * .3, W * .2), cx = W / 2, cy = H / 2;
+  const sq = (x, y) => `M${x} ${y}h${s}v${s}h${-s}Z`;
+  ps.push([sq(cx - s * 1.5, cy - s * 1.5) .replace(/h.*Z/, `h${s * 3}v${s * 3}h${-s * 3}Z`), '', .2]);
+  ps.push([`M${cx - s * 1.5} ${cy - s * 1.5}L${cx + s * 1.5} ${cy + s * 1.5}M${cx + s * 1.5} ${cy - s * 1.5}L${cx - s * 1.5} ${cy + s * 1.5}`, '', .35]);
+  [[0, -1], [-1, 0], [1, 0], [0, 1]].forEach(([u, v], i) => ps.push([sq(cx + (u - .5) * s, cy + (v - .5) * s), '', .45 + i * .12]));
+  svg.innerHTML = ps.map(([d, cls, dl]) => `<path pathLength="1" d="${d}" class="${cls}" style="--d:${dl}s"/>`).join('');
+}
+addEventListener('resize', buildGeo);
 
 /* ---------- checker page change ---------- */
 const wipe = $('#wipe');
@@ -373,67 +394,45 @@ function marquee() {
 const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 function tick() { $('#clock').textContent = fmt.format(new Date()); }
 
-/* ---------- intro: squares gather into the name, then fly into the hero ---------- */
+/* ---------- entrance ---------- */
 let seen = false;
 try { seen = sessionStorage.getItem('shine-intro') === '1'; } catch (e) {}
-async function intro() {
-  const cv = $('#intro'), pic = $('#heroPic');
-  if (RM || seen || current !== 'home') { cv.remove(); pic.classList.remove('wait'); return; }
-  try { sessionStorage.setItem('shine-intro', '1'); } catch (e) {}
-  const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), ctx = cv.getContext('2d');
-  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const off = document.createElement('canvas'); off.width = W; off.height = H;
-  const o = off.getContext('2d'), word = String(SITE.name || 'SHINE').toUpperCase(), fs = Math.min(W * 1.2 / Math.max(5, word.length), H * .42);
-  o.font = `600 ${fs}px Archivo, sans-serif`; try { o.fontStretch = 'expanded'; } catch (e) {}
-  o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(word, W / 2, H / 2 - fs * .05);
-  const step = Math.max(6, Math.round(fs / 24)), data = o.getImageData(0, 0, W, H).data, pts = [];
-  for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (data[(y * W + x) * 4 + 3] > 128) pts.push([x, y]);
-  const ends = hero.points(pts.length);
-  const parts = pts.map(([x, y], i) => {
-    const e = ends[i] || [W / 2, H / 2, 2];
-    return { sx: Math.random() * W, sy: Math.random() * H, tx: x, ty: y, ex: e[0], ey: e[1], er: e[2], d: Math.random() * .4, g: hash(i, 9) < .18 ? '#8a8a8a' : '#0a0a0a' };
-  });
-  const sz = step * .82, A = 1500, B = 700, C = 900, T = A + B + C;
-  const t0 = performance.now(); let skip = false;
-  const end = () => { skip = true; };
-  cv.addEventListener('click', end); addEventListener('keydown', end, { once: true });
-  const caption = String(SITE.caption || '').toUpperCase();
-  await new Promise(res => {
-    const frame = now => {
-      const t = skip ? T : now - t0;
-      ctx.clearRect(0, 0, W, H);
-      const bg = t < A + B + 200 ? 1 : 1 - clamp((t - A - B - 200) / (C - 200), 0, 1);
-      ctx.fillStyle = `rgba(255,255,255,${bg})`; ctx.fillRect(0, 0, W, H);
-      if (caption && t > A * .55 && t < A + B + 300) {
-        ctx.globalAlpha = clamp((t - A * .55) / 400, 0, 1) * (1 - clamp((t - A - B) / 300, 0, 1));
-        ctx.fillStyle = '#0a0a0a'; ctx.font = `500 ${Math.max(12, fs * .07)}px Archivo, sans-serif`; ctx.textAlign = 'center';
-        try { ctx.letterSpacing = '0.32em'; } catch (e) {}
-        ctx.fillText(caption, W / 2, H / 2 + fs * .62); ctx.globalAlpha = 1;
-      }
-      /* loading counter, bottom left, 000 to 100 */
-      ctx.globalAlpha = bg; ctx.fillStyle = '#0a0a0a'; ctx.textAlign = 'left'; ctx.font = '500 11px Archivo, sans-serif';
-      try { ctx.letterSpacing = '0.2em'; } catch (e) {}
-      ctx.fillText('LOADING ' + String(Math.round(clamp(t / (A + B), 0, 1) * 100)).padStart(3, '0') + '%', Math.min(48, W * .04), H - 26);
-      ctx.globalAlpha = 1;
-      for (const p of parts) {
-        let x, y, r, round;
-        if (t < A) { const k = easeOut(clamp((t / A - p.d) / (1 - p.d), 0, 1)); x = p.sx + (p.tx - p.sx) * k; y = p.sy + (p.ty - p.sy) * k; r = sz / 2; round = 0; }
-        else if (t < A + B) { x = p.tx; y = p.ty; r = sz / 2; round = clamp((t - A) / B, 0, 1); }
-        else { const k = ease(clamp((t - A - B) / C, 0, 1)); x = p.tx + (p.ex - p.tx) * k; y = p.ty + (p.ey - p.ty) * k; r = sz / 2 + (p.er - sz / 2) * k; round = 1; }
-        ctx.fillStyle = p.g;
-        if (round < .5) ctx.fillRect(x - r, y - r, r * 2, r * 2);
-        else { ctx.beginPath(); ctx.arc(x, y, Math.max(.3, r * (round < 1 ? .8 + round * .2 : 1)), 0, 6.2832); ctx.fill(); }
-      }
-      if (t > A + B + C * .55) pic.classList.remove('wait');
-      if (t >= T) res(); else requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  });
-  pic.classList.remove('wait'); cv.remove();
+const ldr = $('#loader');
+$$('.odo .col').forEach(c => { for (let k = 0; k <= 10; k++) c.append(el('i', null, String(k % 10))); });
+function setCount(v) {
+  const d = [Math.floor(v / 100), Math.floor(v / 10) % 10, v % 10];
+  $$('.odo .col').forEach((c, i) => { c.style.transform = `translateY(${-(i === 0 ? d[0] : v === 100 ? 10 : d[i])}em)`; });
 }
-function afterIntro() {
+async function loader() {
+  if (RM || seen) { ldr.classList.add('gone'); return; }
+  try { sessionStorage.setItem('shine-intro', '1'); } catch (e) {}
+  const rect = $('#lrect'), T = 1700, t0 = performance.now();
+  let skip = false; const end = () => { skip = true; };
+  ldr.addEventListener('click', end); addEventListener('keydown', end, { once: true });
+  await new Promise(res => {
+    const f = now => {
+      const k = skip ? 1 : clamp((now - t0) / T, 0, 1), e = ease(k);
+      setCount(Math.round(e * 100)); rect.style.strokeDashoffset = String(1 - e);
+      if (k < 1) requestAnimationFrame(f); else res();
+    };
+    requestAnimationFrame(f);
+  });
+  ldr.classList.add('done'); await sleep(skip ? 0 : 420);
+  ldr.classList.add('out'); await sleep(skip ? 300 : 700);
+  ldr.classList.add('gone');
+}
+async function entrance() {
+  const box = $('#heroBox');
+  buildGeo();
+  if (current !== 'home') { box.classList.add('go'); hero.appear(0); $('#grid').classList.add('on'); $$('.hname, .hline').forEach(e => e.classList.add('in')); return; }
   $('#grid').classList.add('on');
-  const cap = $('.hero .yr'); if (cap && current === 'home') scramble(cap, cap.textContent, 1100);
+  box.classList.add('go');                               /* lines and squares draw */
+  hero.appear(RM ? 0 : 1600);                            /* dots ripple out from the centre */
+  await sleep(RM ? 0 : 450);
+  $$('.hname, .hline').forEach(e => e.classList.add('in')); /* name and line rise letter by letter */
+  await sleep(RM ? 0 : 250);
+  const sc = $$('.hero .scr');
+  sc.forEach((e, i) => setTimeout(() => scramble(e, e.dataset.t || e.textContent, 700 + i * 60), RM ? 0 : i * 70));
 }
 
 /* ---------- boot ---------- */
@@ -459,11 +458,15 @@ async function boot() {
   }
   renderSite(); renderUnits();
   await go(location.hash.slice(1));
+  $$('.hero .scr').forEach(e => { e.dataset.t = e.textContent; });
+  splitRise($('.hname')); splitRise($('.hline'));
+  const loading = loader();
   const coverImg = SITE.cover ? await Promise.race([loadImg(src(SITE.cover)), sleep(3000).then(() => null)]) : null;
-  hero = Halftone($('#heroPic'), $('#hero'), (coverImg && imageField(coverImg)) || rockField);
-  await Promise.race([Promise.all([document.fonts.load('600 100px Archivo')]), sleep(1500)]).catch(() => {});
-  await intro();
-  afterIntro();
+  hero = Halftone($('#heroBox'), $('#hero'), (coverImg && imageField(coverImg)) || rockField, '#c4c4c4');
+  hero.hide();
+  await Promise.race([document.fonts.load('500 100px Archivo'), sleep(1500)]).catch(() => {});
+  await loading;
+  await entrance();
 }
 boot();
 }

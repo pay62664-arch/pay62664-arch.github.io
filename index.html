@@ -13,7 +13,13 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<canvas id="intro" aria-hidden="true"></canvas>
+<div id="loader" aria-hidden="true">
+  <div class="lbox">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect x=".5" y=".5" width="99" height="99" pathLength="1" id="lrect"/></svg>
+    <div class="odo"><span class="col" data-n="11"></span><span class="col" data-n="11"></span><span class="col" data-n="11"></span></div>
+  </div>
+  <p class="lcap"><span>SHINE</span><span>PORTFOLIO 2027</span></p>
+</div>
 <div id="wipe" aria-hidden="true"></div>
 <div id="grid" aria-hidden="true"><div class="wrap"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <p class="corner sc" aria-hidden="true">SCROLL <span id="pct">000</span>%</p>
@@ -30,16 +36,20 @@
 
 <main>
   <section data-view="home">
-    <div class="wrap hero">
-      <div>
-        <div class="yr scr" data-site="caption">Selected Works / 2027</div>
-        <h1 data-site="name">Shine</h1>
-        <div class="who" data-site="roleLine">張邵瑄｜品牌與視覺設計</div>
-        <p data-site="tagline">讓無形的思考，成為有形的表達。</p>
-        <div class="btns"><a class="btn" href="#works">看作品</a><a class="btn ghost" href="#contact">聯絡我</a></div>
-      </div>
-      <div class="pic wait" id="heroPic">
-        <canvas id="hero" aria-label="作品集封面化成網點的主視覺，游標經過時網點會被推開"></canvas>
+    <div class="hero" id="heroBox">
+      <canvas id="hero" aria-label="2027 作品集封面化成網點，游標經過時網點會被推開"></canvas>
+      <svg class="geo" id="geo" aria-hidden="true"></svg>
+      <div class="wrap hgrid">
+        <p class="stmt"><span class="scr">BRAND IDENTITY AND VISUAL DESIGN,</span><span class="scr">SIX YEARS OF TURNING STRATEGY</span><span class="scr">INTO SHAPES PEOPLE REMEMBER</span></p>
+        <ul class="labels" aria-label="設計領域">
+          <li class="scr">{BRAND IDENTITY}</li><li class="scr">{ADVERTISING}</li><li class="scr">{VISUAL DESIGN}</li><li class="scr">{EDITORIAL}</li>
+        </ul>
+        <div class="hhead">
+          <div class="yr scr" data-site="caption">Selected Works / 2027</div>
+          <h1 class="hname" data-site="name">Shine</h1>
+          <p class="hline" data-site="tagline">讓無形的思考，成為有形的表達。</p>
+          <div class="who scr" data-site="roleLine">張邵瑄｜品牌與視覺設計</div>
+        </div>
       </div>
     </div>
 
