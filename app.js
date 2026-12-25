@@ -352,12 +352,21 @@ $$('.roll').forEach(a => {
     const c = ch === ' ' ? '\u00a0' : ch; s.append(el('i', null, c), el('i', null, c)); a.append(s);
   });
 });
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return;
-  const t = e.target; io.unobserve(t); t.classList.add('in');
-  if (t.matches('.flabel')) scramble(t.firstChild, 'Contact');
-}), { threshold: .15 });
-function observeReveals() { $$('[data-view].show .rv:not(.in), [data-view].show .units:not(.in), [data-view].show .rimg:not(.in), .flabel:not(.in)').forEach(e => io.observe(e)); }
+/* reveal what has scrolled into view. Everything is visible without this; it only adds the animation.
+   Measured directly on scroll (no IntersectionObserver), so a clipped element can never get stuck hidden. */
+const REVEAL = '[data-view].show .rv:not(.in):not(.hname):not(.hline), [data-view].show .units:not(.in), [data-view].show .rimg:not(.in), .flabel:not(.in)';
+function revealCheck() {
+  const vh = innerHeight;
+  $$(REVEAL).forEach(t => {
+    const r = t.getBoundingClientRect();
+    if (r.top < vh * .92 && r.bottom > 0) {
+      t.classList.add('in');
+      if (t.matches('.flabel')) scramble(t.firstChild, 'Contact');
+    }
+  });
+}
+function observeReveals() { revealCheck(); }
+setInterval(revealCheck, 700);
 $$('.sec h2, .ahead h1').forEach(splitRise);
 
 /* ---------- scroll: percentage in the corner, paragraph fill, marquee speed ---------- */
@@ -369,7 +378,7 @@ function onScroll() {
     const max = document.documentElement.scrollHeight - innerHeight;
     $('#pct').textContent = String(Math.round(max > 0 ? clamp(scrollY / max, 0, 1) * 100 : 0)).padStart(3, '0');
     vel += (scrollY - lastY) * .6; lastY = scrollY;
-    updateFills();
+    updateFills(); revealCheck();
   });
 }
 addEventListener('scroll', onScroll, { passive: true });
