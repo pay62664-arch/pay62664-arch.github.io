@@ -200,8 +200,8 @@ main,footer{position:relative;z-index:1}
 .cur-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font:500 11px/1 var(--wide);letter-spacing:.14em;opacity:0;transition:opacity .2s}
 #cursor.is-dark .cur-ring{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28)}
 #cursor.is-dark .cur-dot{color:#fff}
-#cursor.is-view .cur-ring{background:rgba(10,10,10,.58);border-color:rgba(255,255,255,.24)}
-#cursor.is-view .cur-dot{color:#fff}
+#cursor.is-label .cur-ring{background:rgba(10,10,10,.58);border-color:rgba(255,255,255,.24)}
+#cursor.is-label .cur-dot{color:#fff}
 #cursor.is-label .cur-dot svg{opacity:0;transform:scale(.5)}
 #cursor.is-label .cur-label{opacity:1}
 html.has-cursor,html.has-cursor *{cursor:none!important}
