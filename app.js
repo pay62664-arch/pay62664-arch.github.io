@@ -35,6 +35,51 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 function img(path, alt, eager) { const i = new Image(); i.src = src(path); i.alt = alt || ''; i.decoding = 'async'; if (!eager) i.loading = 'lazy'; return i; }
 const jt = (tag, text) => el(tag, 'jt', text);
 
+/* ---------- text motion ---------- */
+/* split a heading into characters that rise one after another */
+function splitRise(node) {
+  const text = node.textContent; node.setAttribute('aria-label', text); node.textContent = '';
+  let i = 0;
+  for (const ch of text) {
+    if (ch === ' ') { node.append(' '); continue; }
+    const c = el('span', 'c'), inner = el('i', null, ch);
+    c.setAttribute('aria-hidden', 'true'); inner.style.setProperty('--i', i++); c.append(inner); node.append(c);
+  }
+  node.classList.add('rv');
+}
+/* letters run through random glyphs before settling; Chinese characters and spaces stay put */
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>';
+function scramble(node, text, dur) {
+  text = text == null ? node.textContent : text;
+  if (RM) { node.textContent = text; return; }
+  const chars = [...text], len = chars.length, t0 = performance.now(); dur = dur || 520 + len * 18;
+  cancelAnimationFrame(node._sc);
+  const step = now => {
+    const k = clamp((now - t0) / dur, 0, 1), done = Math.floor(easeOut(k) * len);
+    node.textContent = chars.map((ch, i) => i < done || /[\s\/\u2E80-\uFFEF]/.test(ch) ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join('');
+    if (k < 1) node._sc = requestAnimationFrame(step); else node.textContent = text;
+  };
+  node._sc = requestAnimationFrame(step);
+}
+/* paragraphs that fill in, character by character, as they scroll through the screen */
+let FILLS = [];
+function splitFill(node) {
+  const text = node.textContent; node.textContent = '';
+  const spans = [...text].map(ch => { const f = el('span', 'f', ch); node.append(f); return f; });
+  FILLS = FILLS.filter(f => f.node !== node).concat({ node, spans, n: -1 });
+}
+function updateFills() {
+  const vh = innerHeight;
+  for (const f of FILLS) {
+    if (!f.node.offsetParent) continue;
+    const r = f.node.getBoundingClientRect();
+    const k = RM ? 1 : clamp((vh * .82 - r.top) / (r.height + vh * .3), 0, 1);
+    const n = Math.round(k * f.spans.length);
+    if (n === f.n) continue;
+    f.spans.forEach((sp, i) => sp.classList.toggle('on', i < n)); f.n = n;
+  }
+}
+
 /* ---------- noise for the hero rock ---------- */
 function hash(x, y) {
   let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263)) | 0;
@@ -146,9 +191,9 @@ function renderSite() {
   const photo = $('#photo');
   if (SITE.photo) photo.src = src(SITE.photo); else photo.remove();
   $('#homeAbout').textContent = SITE.about || '';
-  $('#homeAbout').classList.add('jt');
+  $('#homeAbout').classList.add('jt'); splitFill($('#homeAbout'));
   $('#aboutText').textContent = SITE.about || '';
-  $('#aboutText').classList.add('jt');
+  $('#aboutText').classList.add('jt'); splitFill($('#aboutText'));
   $('#edu').textContent = SITE.education || '';
   const groups = Array.isArray(SITE.skillGroups) && SITE.skillGroups.length ? SITE.skillGroups
     : [{ name: '', items: SITE.skills || [] }];
@@ -175,12 +220,16 @@ function unitCard(href, image, num, en, zh, k) {
   const im = el('div', 'im'); im.append(img(image, num + ' ' + zh));
   const t = el('div', 't'); t.append(el('b', null, en), el('span', 'zh', zh), el('span', 'go', '→'));
   t.lastChild.setAttribute('aria-hidden', 'true');
+  const b = t.firstChild; a.setAttribute('aria-label', num + ' ' + en + ' ' + zh);
+  a.addEventListener('mouseenter', () => scramble(b, en)); a.addEventListener('focus', () => scramble(b, en));
   a.append(im, t); return a;
 }
 function renderUnits() {
   const cards = [unitCard('#about', SITE.aboutCard || 'uploads/units/01.jpg', '01', 'About Me', '個人簡介', 0)];
   CATS.forEach((c, i) => cards.push(unitCard('#c-' + c.num, c.image, c.num, c.en, c.zh, i + 1)));
   $('#units').replaceChildren(...cards);
+  const words = CATS.map(c => c.en).filter(Boolean), mt = $('#marq');
+  mt.replaceChildren(...[0, 1].flatMap(() => words.map(w => el('span', null, w))));
 }
 
 /* a category page: its section page, a list of works, then every work page by page */
@@ -190,9 +239,11 @@ function renderCat(num) {
   const c = CATS[i], list = worksIn(num);
   const back = el('a', 'back', '← 全部分類'); back.href = '#works';
   const out = [back];
-  if (c.image) { const b = img(c.image, c.num + ' ' + c.zh, true); b.className = 'banner'; out.push(b); }
+  if (c.image) { const b = img(c.image, c.num + ' ' + c.zh, true); b.className = 'banner rimg'; out.push(b); }
   const head = el('div', 'chead'), left = el('div');
-  left.append(el('p', 'num', c.num + ' / ' + String(list.length).padStart(2, '0') + ' Works'), el('h1', null, c.en), el('p', 'zh', c.zh));
+  const numLine = el('p', 'num', c.num + ' / ' + String(list.length).padStart(2, '0') + ' Works'), h1 = el('h1', null, c.en);
+  splitRise(h1); left.append(numLine, h1, el('p', 'zh', c.zh));
+  requestAnimationFrame(() => scramble(numLine));
   const toc = el('ol', 'toc');
   list.forEach(w => {
     const li = el('li'), a = el('a'); a.href = '#w-' + w._slug;
@@ -215,7 +266,7 @@ function renderCat(num) {
     wh.append(h, right);
     const gal = el('div', 'gallery');
     (w.images && w.images.length ? w.images : [w.cover]).filter(Boolean)
-      .forEach((p, n) => gal.append(img(p, (w.title || '') + ' ' + (n + 1), false)));
+      .forEach((p, n) => { const im = img(p, (w.title || '') + ' ' + (n + 1), false); im.classList.add('rimg'); gal.append(im); });
     art.append(wh, gal); out.push(art);
   });
   const pager = el('div', 'pager');
@@ -242,7 +293,7 @@ function show(v) {
   $$('[data-view]').forEach(s => s.classList.toggle('show', s.dataset.view === section));
   current = v; scrollTo(0, 0);
   if (section === 'home' && hero) hero.build();
-  observeReveals();
+  observeReveals(); onScroll();
 }
 function markNav(h) {
   const on = h === 'about' ? 'about' : h === 'contact' ? 'contact' : (h === 'works' || /^[cw]-/.test(h)) ? 'works' : '';
@@ -282,9 +333,45 @@ $$('.roll').forEach(a => {
 });
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
-  io.unobserve(e.target); e.target.classList.add('in');
-}), { threshold: .2 });
-function observeReveals() { $$('[data-view].show .rv:not(.in), [data-view].show .units:not(.in)').forEach(e => io.observe(e)); }
+  const t = e.target; io.unobserve(t); t.classList.add('in');
+  if (t.matches('.flabel')) scramble(t.firstChild, 'Contact');
+}), { threshold: .15 });
+function observeReveals() { $$('[data-view].show .rv:not(.in), [data-view].show .units:not(.in), [data-view].show .rimg:not(.in), .flabel:not(.in)').forEach(e => io.observe(e)); }
+$$('.sec h2, .ahead h1').forEach(splitRise);
+
+/* ---------- scroll: percentage in the corner, paragraph fill, marquee speed ---------- */
+let lastY = scrollY, vel = 0, ticking = false;
+function onScroll() {
+  if (ticking) return; ticking = true;
+  requestAnimationFrame(() => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    $('#pct').textContent = String(Math.round(max > 0 ? clamp(scrollY / max, 0, 1) * 100 : 0)).padStart(3, '0');
+    vel += (scrollY - lastY) * .6; lastY = scrollY;
+    updateFills();
+  });
+}
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll);
+$('#toTop').addEventListener('click', () => { scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); $('.logo').focus({ preventScroll: true }); });
+
+let mx = 0, dir = 1;
+function marquee() {
+  const mt = $('#marq');
+  if (mt && mt.offsetParent && !RM) {
+    if (Math.abs(vel) > .5) dir = vel > 0 ? 1 : -1;
+    const half = mt.scrollWidth / 2 || 1;
+    mx -= dir * (.6 + Math.min(Math.abs(vel), 60) * .5);
+    mx = ((mx % half) - half) % half;
+    mt.style.transform = `translate3d(${mx}px,0,0)`;
+  }
+  vel *= .9;
+  requestAnimationFrame(marquee);
+}
+
+/* ---------- clock in the footer ---------- */
+const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+function tick() { $('#clock').textContent = fmt.format(new Date()); }
 
 /* ---------- intro: squares gather into the name, then fly into the hero ---------- */
 let seen = false;
@@ -323,6 +410,11 @@ async function intro() {
         try { ctx.letterSpacing = '0.32em'; } catch (e) {}
         ctx.fillText(caption, W / 2, H / 2 + fs * .62); ctx.globalAlpha = 1;
       }
+      /* loading counter, bottom left, 000 to 100 */
+      ctx.globalAlpha = bg; ctx.fillStyle = '#0a0a0a'; ctx.textAlign = 'left'; ctx.font = '500 11px Archivo, sans-serif';
+      try { ctx.letterSpacing = '0.2em'; } catch (e) {}
+      ctx.fillText('LOADING ' + String(Math.round(clamp(t / (A + B), 0, 1) * 100)).padStart(3, '0') + '%', Math.min(48, W * .04), H - 26);
+      ctx.globalAlpha = 1;
       for (const p of parts) {
         let x, y, r, round;
         if (t < A) { const k = easeOut(clamp((t / A - p.d) / (1 - p.d), 0, 1)); x = p.sx + (p.tx - p.sx) * k; y = p.sy + (p.ty - p.sy) * k; r = sz / 2; round = 0; }
@@ -339,11 +431,16 @@ async function intro() {
   });
   pic.classList.remove('wait'); cv.remove();
 }
+function afterIntro() {
+  $('#grid').classList.add('on');
+  const cap = $('.hero .yr'); if (cap && current === 'home') scramble(cap, cap.textContent, 1100);
+}
 
 /* ---------- boot ---------- */
 async function load(path) { const r = await fetch(path, { cache: 'no-cache' }); if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); }
 async function boot() {
   buildWipe(); addEventListener('resize', buildWipe);
+  tick(); setInterval(tick, 1000); requestAnimationFrame(marquee);
   try {
     const [w, s] = await Promise.all([load('content/works.json'), load('content/site.json')]);
     SITE = s || {};
@@ -366,6 +463,7 @@ async function boot() {
   hero = Halftone($('#heroPic'), $('#hero'), (coverImg && imageField(coverImg)) || rockField);
   await Promise.race([Promise.all([document.fonts.load('600 100px Archivo')]), sleep(1500)]).catch(() => {});
   await intro();
+  afterIntro();
 }
 boot();
 }

@@ -15,6 +15,9 @@
 <body>
 <canvas id="intro" aria-hidden="true"></canvas>
 <div id="wipe" aria-hidden="true"></div>
+<div id="grid" aria-hidden="true"><div class="wrap"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<p class="corner sc" aria-hidden="true">SCROLL <span id="pct">000</span>%</p>
+<button class="corner top" id="toTop" type="button">BACK TO TOP</button>
 
 <header>
   <a class="logo" href="#home" aria-label="首頁"><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="1" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/></svg><span data-site="name">SHINE</span></a>
@@ -29,7 +32,7 @@
   <section data-view="home">
     <div class="wrap hero">
       <div>
-        <div class="yr" data-site="caption">Selected Works / 2027</div>
+        <div class="yr scr" data-site="caption">Selected Works / 2027</div>
         <h1 data-site="name">Shine</h1>
         <div class="who" data-site="roleLine">張邵瑄｜品牌與視覺設計</div>
         <p data-site="tagline">讓無形的思考，成為有形的表達。</p>
@@ -40,7 +43,9 @@
       </div>
     </div>
 
-    <div class="dark" id="works"><div class="wrap sec">
+    <div class="dark" id="works">
+      <div class="marq" aria-hidden="true"><div class="mt" id="marq"></div></div>
+      <div class="wrap sec">
       <div class="shead">
         <h2 class="rv"><span>Design Project</span></h2>
         <p>作品分類</p>
@@ -52,7 +57,7 @@
       <div class="split">
         <h2 class="rv"><span>About</span></h2>
         <div>
-          <p class="lead" id="homeAbout"></p>
+          <p class="lead fill" id="homeAbout"></p>
           <a class="more" href="#about">更多關於我 →</a>
         </div>
       </div>
@@ -76,7 +81,7 @@
           <p class="who-name">張邵瑄<span>CHANG SHAO XUAN</span></p>
         </div>
         <div>
-          <div class="row"><h3>簡介</h3><div><p id="aboutText"></p></div></div>
+          <div class="row"><h3>簡介</h3><div><p class="fill" id="aboutText"></p></div></div>
           <div class="row"><h3>技能</h3><div class="skills" id="skills"></div></div>
           <div class="row"><h3>經歷</h3><ol class="exp" id="exp"></ol></div>
           <div class="row"><h3>學歷</h3><div><p id="edu"></p></div></div>
@@ -93,6 +98,7 @@
       <p class="fnote">歡迎來信聊聊你的品牌或專案。</p>
       <a class="mail" id="mail" href="#contact"></a>
       <p class="phone" id="phone"></p>
+      <p class="clock">TAIPEI <span id="clock">--:--:--</span></p>
     </div>
   </div>
   <div class="fbar"><b>SHINE ｜ 張邵瑄</b><span id="year"></span></div>
