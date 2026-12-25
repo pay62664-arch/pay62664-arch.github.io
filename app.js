@@ -40,11 +40,22 @@ const jt = (tag, text) => el(tag, 'jt', text);
 function splitRise(node) {
   const text = node.textContent; node.setAttribute('aria-label', text); node.textContent = '';
   let i = 0;
-  for (const ch of text) {
-    if (ch === ' ') { node.append(' '); continue; }
-    const c = el('span', 'c'), inner = el('i', null, ch);
-    c.setAttribute('aria-hidden', 'true'); inner.style.setProperty('--i', i++); c.append(inner); node.append(c);
-  }
+  const cjk = /[\u2E80-\u9FFF\uF900-\uFAFF]/, punct = /[\u3000-\u303F\uFF00-\uFF65]/;
+  const words = text.split(' ');
+  words.forEach((wd, wi) => {
+    if (wi) node.append(' ');
+    let grp = el('span', 'w');
+    const chars = [...wd];
+    chars.forEach((ch, k) => {
+      const c = el('span', 'c'), inner = el('i', null, ch);
+      c.setAttribute('aria-hidden', 'true'); inner.style.setProperty('--i', i++); c.append(inner);
+      grp.append(c);
+      /* in Chinese, a line may break after any character, except before punctuation */
+      const next = chars[k + 1];
+      if (cjk.test(ch) && next && !punct.test(next)) { node.append(grp); grp = el('span', 'w'); }
+    });
+    if (grp.childNodes.length) node.append(grp);
+  });
   node.classList.add('rv');
 }
 /* letters run through random glyphs before settling; Chinese characters and spaces stay put */
@@ -97,13 +108,14 @@ function fbm(x, y) { let s = 0, a = .5, f = 1; for (let i = 0; i < 5; i++) { s +
 function loadImg(url) {
   return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; });
 }
-function imageField(img) {
+function imageField(img, scale) {
+  scale = scale || 1;
   const iw = 420, ih = Math.round(img.naturalHeight / img.naturalWidth * iw);
   const c = document.createElement('canvas'); c.width = iw; c.height = ih;
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, iw, ih); x.drawImage(img, 0, 0, iw, ih);
   let px; try { px = x.getImageData(0, 0, iw, ih).data; } catch (e) { return null; }
   return (u, v, W, H) => {
-    const sc = Math.min(W / iw, H / ih), dw = iw * sc, dh = ih * sc;
+    const sc = Math.min(W / iw, H / ih) * scale, dw = iw * sc, dh = ih * sc;
     const fx = (u * W - (W - dw) / 2) / dw, fy = (v * H - (H - dh) / 2) / dh;
     if (fx < 0 || fy < 0 || fx >= 1 || fy >= 1) return 0;
     const i = ((fy * ih | 0) * iw + (fx * iw | 0)) * 4;
@@ -125,7 +137,8 @@ function rockField(u, v) {
 }
 
 /* ---------- hero halftone that the cursor pushes ---------- */
-function Halftone(box, canvas, field, color) {
+function Halftone(box, canvas, field, color, rf) {
+  rf = rf || .58;
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, dots = [], mx = -1e4, my = -1e4, raf = 0, t0 = 0, span = 0;
   function build() {
@@ -136,7 +149,7 @@ function Halftone(box, canvas, field, color) {
     const cx = W / 2, cy = H / 2, far = Math.hypot(cx, cy);
     for (let y = g / 2; y < H; y += g) for (let x = g / 2; x < W; x += g) {
       const d = field(x / W, y / H, W, H);
-      if (d > .05) dots.push({ x, y, r: Math.sqrt(d) * g * .58, ox: 0, oy: 0, s: 1, w: Math.hypot(x - cx, y - cy) / far });
+      if (d > .05) dots.push({ x, y, r: Math.sqrt(d) * g * rf, ox: 0, oy: 0, s: 1, w: Math.hypot(x - cx, y - cy) / far });
     }
     kick();
   }
@@ -471,7 +484,7 @@ async function boot() {
   splitRise($('.hname')); splitRise($('.hline'));
   const loading = loader();
   const coverImg = SITE.cover ? await Promise.race([loadImg(src(SITE.cover)), sleep(3000).then(() => null)]) : null;
-  hero = Halftone($('#heroBox'), $('#hero'), (coverImg && imageField(coverImg)) || rockField, '#c4c4c4');
+  hero = Halftone($('#heroBox'), $('#hero'), (coverImg && imageField(coverImg, .84)) || rockField, '#cdcdcd', .46);
   hero.hide();
   await Promise.race([document.fonts.load('500 100px Archivo'), sleep(1500)]).catch(() => {});
   await loading;
