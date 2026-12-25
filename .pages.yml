@@ -85,6 +85,7 @@ content:
       - { name: photo, label: 大頭照, type: image }
       - { name: about, label: 簡介, type: text }
       - { name: education, label: 學歷, type: string }
+      - { name: educationYears, label: 學歷年份（可留空）, type: string }
       - name: experience
         label: 經歷
         type: object

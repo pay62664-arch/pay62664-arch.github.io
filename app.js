@@ -228,7 +228,9 @@ function renderSite() {
   $('#homeAbout').classList.add('jt'); splitFill($('#homeAbout'));
   $('#aboutText').textContent = SITE.about || '';
   $('#aboutText').classList.add('jt'); splitFill($('#aboutText'));
-  $('#edu').textContent = SITE.education || '';
+  /* education sits on the same two columns as experience: years, then school */
+  const edu = el('li'); edu.append(el('span', 'y', SITE.educationYears || ''), el('b', null, SITE.education || ''));
+  $('#edu').replaceChildren(edu);
   const groups = Array.isArray(SITE.skillGroups) && SITE.skillGroups.length ? SITE.skillGroups
     : [{ name: '', items: SITE.skills || [] }];
   $('#skills').replaceChildren(...groups.map(g => {
