@@ -475,6 +475,7 @@ function initCursor() {
     else if (t.closest('header nav a')) s = 32;
     want = s;
     cur.classList.toggle('is-dark', !!t.closest('.dark, footer'));
+    cur.classList.toggle('is-view', label === 'VIEW \u2197');
     if (label !== mode) {
       mode = label; cur.classList.toggle('is-label', !!label);
       if (label) scramble(lab, label, 420);
