@@ -1,0 +1,52 @@
+{
+  "caption": "Selected Works / 2027",
+  "name": "Shine",
+  "roleLine": "張邵瑄｜品牌與視覺設計",
+  "tagline": "讓無形的思考，成為有形的表達。",
+  "cover": "uploads/cover.jpg",
+  "photo": "uploads/profile.jpg",
+  "about": "擁有 6 年品牌與視覺設計經驗，專注以策略導向的視覺設計，協助品牌解決商業問題。",
+  "education": "真理大學 人文與資訊學系",
+  "experience": [
+    {
+      "years": "2026–至今",
+      "org": "洋基工程",
+      "title": "視覺設計師",
+      "desc": "品牌視覺規劃與整合，涵蓋企業形象、永續報告書及數位影音設計，並導入 AI 優化設計流程。"
+    },
+    {
+      "years": "2024–2025",
+      "org": "新理想廣告",
+      "title": "視覺設計師",
+      "desc": "主導地產案主視覺規劃與空間視覺整合，確保品牌場域識別度。"
+    },
+    {
+      "years": "2024",
+      "org": "凱禾騰",
+      "title": "電商行銷視覺設計",
+      "desc": "執行 CI 系統重塑與品牌 IP 化；負責電商網頁及 IG 社群視覺經營。"
+    },
+    {
+      "years": "2023",
+      "org": "農糧署北區分署",
+      "title": "政府專案合作",
+      "desc": "榮獲「透明晶質獎」獎盃設計競賽佳作；設計茶葉溯源手冊於茶葉博覽會發放。"
+    },
+    {
+      "years": "2018",
+      "org": "琦信企業",
+      "title": "產品包裝設計師",
+      "desc": "操刀寵物食品包裝設計，負責雜誌內頁編排與通路推廣 DM。"
+    }
+  ],
+  "skills": [
+    "Illustrator",
+    "Photoshop",
+    "InDesign",
+    "Procreate",
+    "Premiere",
+    "Midjourney"
+  ],
+  "email": "pay62664@gmail.com",
+  "phone": ""
+}

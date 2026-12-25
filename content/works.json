@@ -1,0 +1,272 @@
+{
+  "works": [
+    {
+      "slug": "hanbao-wensen",
+      "title": "漢寶文森",
+      "category": "02",
+      "client": "漢寶建設 中和華新段",
+      "year": "",
+      "role": "",
+      "featured": true,
+      "cover": "uploads/works/hanbao-wensen-02.jpg",
+      "images": [
+        "uploads/works/hanbao-wensen-01.jpg",
+        "uploads/works/hanbao-wensen-02.jpg",
+        "uploads/works/hanbao-wensen-03.jpg",
+        "uploads/works/hanbao-wensen-04.jpg"
+      ],
+      "summary": "以「天際視角」為設計原點，用幾何建築量體與山稜線的層次堆疊，呈現城市與自然共生的意境。",
+      "body": "本案立足中和核心地段，建案以 21 層高樓為賣點，面對高度競爭的住宅市場，需要建立一套能直觀傳達「絕對視野」優勢的視覺系統，在繁華都會中建立獨特的品牌識別。\n\n屏除傳統建築外觀描繪，改以高樓層遠眺山景作為核心視覺；同時導入橫向幾何圖形表達捷運動線，轉化交通機能為動態的視覺美學。",
+      "order": 10
+    },
+    {
+      "slug": "xin-zhi-qiu",
+      "title": "佳昕 昕之丘｜插畫合作案",
+      "category": "02",
+      "client": "佳昕建設",
+      "year": "",
+      "role": "",
+      "featured": true,
+      "cover": "uploads/works/xin-zhi-qiu-01.jpg",
+      "images": [
+        "uploads/works/xin-zhi-qiu-01.jpg",
+        "uploads/works/xin-zhi-qiu-02.jpg",
+        "uploads/works/xin-zhi-qiu-03.jpg",
+        "uploads/works/xin-zhi-qiu-04.jpg"
+      ],
+      "summary": "與插畫家包大山（Baozi Chen）合作，以經典角色「熊超人」為核心，描繪山丘悠然生活的場景。",
+      "body": "本案位於桃園觀音草漯，周邊地標有水之丘主題公園與觀音區多功能場館，瀰漫著日系慢活氛圍。以手繪筆觸注入情感溫度，提升品牌影響力；山丘靈感源自水之丘公園的一座設施，象徵家的歸屬與安心。\n\n插畫由包大山繪製，將附近重要的生活機能透過熊超人與動物們的日常點綴，轉化為療癒的生活劇場。",
+      "order": 20
+    },
+    {
+      "slug": "charmy-home",
+      "title": "茶麋在家 CHARMY HOME",
+      "category": "03",
+      "client": "",
+      "year": "",
+      "role": "",
+      "featured": true,
+      "cover": "uploads/works/charmy-home-07.jpg",
+      "images": [
+        "uploads/works/charmy-home-01.jpg",
+        "uploads/works/charmy-home-02.jpg",
+        "uploads/works/charmy-home-03.jpg",
+        "uploads/works/charmy-home-04.jpg",
+        "uploads/works/charmy-home-05.jpg",
+        "uploads/works/charmy-home-06.jpg",
+        "uploads/works/charmy-home-07.jpg"
+      ],
+      "summary": "健康零食電商品牌的視覺規劃，導入品牌 IP 化思維，以麋鹿「茶麋」為識別核心。",
+      "body": "品牌主打「高纖燕麥脆片」等天然機能食品，旨在「療癒生活，為日常帶來儀式感」。透過柔和的線條與溫暖的色彩系統，將燕麥脆片「輕盈、高纖」的產品特性，轉化為在家放鬆的視覺聯想。\n\nLogo 以「房屋輪廓」為主要造型語彙，呼應品牌名稱；本案完整實踐從 IP 角色開發到電商媒介應用的設計流程，視覺系統延伸至產品包裝、社群視覺與電商平台介面。",
+      "order": 30
+    },
+    {
+      "slug": "real-estate-ads",
+      "title": "房地產系列廣告",
+      "category": "04",
+      "client": "",
+      "year": "",
+      "role": "",
+      "featured": false,
+      "cover": "uploads/works/real-estate-ads-01.jpg",
+      "images": [
+        "uploads/works/real-estate-ads-01.jpg"
+      ],
+      "summary": "多個建案的社群廣告與 LINE 官方帳號視覺。",
+      "body": "",
+      "order": 40
+    },
+    {
+      "slug": "xin-zhi-qiu-web",
+      "title": "佳昕 昕之丘｜網路潛銷",
+      "category": "04",
+      "client": "佳昕建設",
+      "year": "",
+      "role": "",
+      "featured": false,
+      "cover": "uploads/works/xin-zhi-qiu-web-01.jpg",
+      "images": [
+        "uploads/works/xin-zhi-qiu-web-01.jpg"
+      ],
+      "summary": "前期網路潛銷階段，角色「熊超人」以局部露出的方式融入場景，刻意隱藏視覺以降低銷售感。",
+      "body": "透過製造好奇與記憶點，延長受眾停留時間，並為後續正式公開階段建立視覺節奏與期待感。",
+      "order": 50
+    },
+    {
+      "slug": "charmy-social",
+      "title": "茶麋在家｜社群經營與官網",
+      "category": "04",
+      "client": "",
+      "year": "",
+      "role": "",
+      "featured": false,
+      "cover": "uploads/works/charmy-social-04.jpg",
+      "images": [
+        "uploads/works/charmy-social-01.jpg",
+        "uploads/works/charmy-social-02.jpg",
+        "uploads/works/charmy-social-03.jpg",
+        "uploads/works/charmy-social-04.jpg",
+        "uploads/works/charmy-social-05.jpg"
+      ],
+      "summary": "品牌紙袋社群宣傳、節慶市集主題貼文，以及一頁式網頁銷售頁。",
+      "body": "針對品牌紙袋進行專屬社群宣傳規劃，並實際安排外拍情境拍攝，強化包裝於日常使用中的曝光與辨識度。\n\n針對情人節與萬聖節市集活動，規劃節慶主題式社群內容，整合商品視覺、角色插畫與活動資訊，有效支援線下活動的社群宣傳需求。",
+      "order": 60
+    },
+    {
+      "slug": "city-treasures",
+      "title": "湧寶璀璨 CITY TREASURES",
+      "category": "05",
+      "client": "湧寶建設 三重富貴段",
+      "year": "",
+      "role": "",
+      "featured": true,
+      "cover": "uploads/works/city-treasures-01.jpg",
+      "images": [
+        "uploads/works/city-treasures-01.jpg",
+        "uploads/works/city-treasures-02.jpg",
+        "uploads/works/city-treasures-03.jpg"
+      ],
+      "summary": "以「鑽石孕育」為隱喻，表現三重核心生活圈住宅的稀有與恆久價值。",
+      "body": "區域建案供給已趨近飽和，住宅價值更顯稀有與珍貴。如同鑽石由微小碳原子在地底深處歷經高溫高壓的淬鍊，透過精密規劃與時間累積淬鍊出兼具穩定性與恆久價值的住宅存在。",
+      "order": 70
+    },
+    {
+      "slug": "hanbao-hexin",
+      "title": "漢寶和昕",
+      "category": "05",
+      "client": "漢寶建設 中和華新段",
+      "year": "",
+      "role": "",
+      "featured": false,
+      "cover": "uploads/works/hanbao-hexin-01.jpg",
+      "images": [
+        "uploads/works/hanbao-hexin-01.jpg",
+        "uploads/works/hanbao-hexin-02.jpg",
+        "uploads/works/hanbao-hexin-03.jpg"
+      ],
+      "summary": "都更案，以拼貼手法詮釋切割、整理、重構的都市更新過程。",
+      "body": "都市更新不僅是空間的重建，更是一種對城市美學的再設計。主視覺設計初期，先以手繪草圖描繪多切面的石材結構，作為建築構築過程的視覺隱喻；其中一顆小石頭的造型轉化為近似房屋輪廓，象徵建築從原始材質孕育而生。",
+      "order": 80
+    },
+    {
+      "slug": "jiarui-sencui",
+      "title": "佳瑞森萃",
+      "category": "05",
+      "client": "佳瑞 中壢案",
+      "year": "",
+      "role": "",
+      "featured": true,
+      "cover": "uploads/works/jiarui-sencui-01.jpg",
+      "images": [
+        "uploads/works/jiarui-sencui-01.jpg",
+        "uploads/works/jiarui-sencui-02.jpg",
+        "uploads/works/jiarui-sencui-03.jpg"
+      ],
+      "summary": "以葉子的光影與旋轉上升的金色雕塑為主視覺，隱喻「家」是人生中最閃亮的存在。",
+      "body": "基地周邊環繞三座公園，主視覺以葉子的光影作為底色。以「雕塑藝術」作為主視覺核心，擷取葉片作為視覺原形；創作過程中以 Midjourney 生成圖片，再以 Photoshop 修圖，將原始質地轉為金色。",
+      "order": 90
+    },
+    {
+      "slug": "neo-vision",
+      "title": "NEO VISION｜提袋與酒標",
+      "category": "06",
+      "client": "",
+      "year": "",
+      "role": "",
+      "featured": false,
+      "cover": "uploads/works/neo-vision-02.jpg",
+      "images": [
+        "uploads/works/neo-vision-01.jpg",
+        "uploads/works/neo-vision-02.jpg"
+      ],
+      "summary": "品牌提袋與紅酒酒標設計。",
+      "body": "",
+      "order": 100
+    },
+    {
+      "slug": "fly-new-town",
+      "title": "FLY THE NEW TOWN｜提袋",
+      "category": "06",
+      "client": "",
+      "year": "",
+      "role": "",
+      "featured": false,
+      "cover": "uploads/works/fly-new-town-01.jpg",
+      "images": [
+        "uploads/works/fly-new-town-01.jpg"
+      ],
+      "summary": "綠色提袋設計。",
+      "body": "",
+      "order": 110
+    },
+    {
+      "slug": "charmy-bags",
+      "title": "茶麋在家｜提袋",
+      "category": "06",
+      "client": "",
+      "year": "",
+      "role": "",
+      "featured": false,
+      "cover": "uploads/works/charmy-bags-02.jpg",
+      "images": [
+        "uploads/works/charmy-bags-01.jpg",
+        "uploads/works/charmy-bags-02.jpg"
+      ],
+      "summary": "茶麋在家的品牌提袋與龍年節慶提袋。",
+      "body": "",
+      "order": 120
+    },
+    {
+      "slug": "annual-2025",
+      "title": "2025 房地產年刊",
+      "category": "07",
+      "client": "",
+      "year": "",
+      "role": "",
+      "featured": true,
+      "cover": "uploads/works/annual-2025-01.jpg",
+      "images": [
+        "uploads/works/annual-2025-01.jpg",
+        "uploads/works/annual-2025-02.jpg"
+      ],
+      "summary": "房地產年刊封面與內頁編排。",
+      "body": "",
+      "order": 130
+    },
+    {
+      "slug": "index-case",
+      "title": "INDEX CASE",
+      "category": "07",
+      "client": "",
+      "year": "",
+      "role": "",
+      "featured": false,
+      "cover": "uploads/works/index-case-02.jpg",
+      "images": [
+        "uploads/works/index-case-01.jpg",
+        "uploads/works/index-case-02.jpg",
+        "uploads/works/index-case-03.jpg"
+      ],
+      "summary": "建案個案刊物的編排設計。",
+      "body": "",
+      "order": 140
+    },
+    {
+      "slug": "tea-trace",
+      "title": "茶葉溯源法遵便民手冊",
+      "category": "07",
+      "client": "農糧署北區分署",
+      "year": "2023",
+      "role": "",
+      "featured": false,
+      "cover": "uploads/works/tea-trace-01.jpg",
+      "images": [
+        "uploads/works/tea-trace-01.jpg",
+        "uploads/works/tea-trace-02.jpg"
+      ],
+      "summary": "政府合作案，為農糧署北區分署設計的茶葉溯源手冊，於茶葉博覽會發放。",
+      "body": "",
+      "order": 150
+    }
+  ]
+}
