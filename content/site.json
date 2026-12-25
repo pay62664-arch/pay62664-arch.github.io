@@ -4,6 +4,45 @@
   "roleLine": "張邵瑄｜品牌與視覺設計",
   "tagline": "讓無形的思考，成為有形的表達。",
   "cover": "uploads/cover.jpg",
+  "aboutCard": "uploads/units/01.jpg",
+  "categories": [
+    {
+      "num": "02",
+      "zh": "廣告專案設計",
+      "en": "Advertising Projects",
+      "image": "uploads/units/02.jpg"
+    },
+    {
+      "num": "03",
+      "zh": "品牌識別設計",
+      "en": "Brand Identity",
+      "image": "uploads/units/03.jpg"
+    },
+    {
+      "num": "04",
+      "zh": "社群與網頁設計",
+      "en": "Social Media & Web Design",
+      "image": "uploads/units/04.jpg"
+    },
+    {
+      "num": "05",
+      "zh": "字體設計與影像敘事",
+      "en": "Typography & Visual Narrative",
+      "image": "uploads/units/05.jpg"
+    },
+    {
+      "num": "06",
+      "zh": "包裝與周邊設計",
+      "en": "Packaging & Brand Collateral",
+      "image": "uploads/units/06.jpg"
+    },
+    {
+      "num": "07",
+      "zh": "刊物編排設計",
+      "en": "Editorial Design",
+      "image": "uploads/units/07.jpg"
+    }
+  ],
   "photo": "uploads/profile.jpg",
   "about": "擁有 6 年品牌與視覺設計經驗，專注以策略導向的視覺設計，協助品牌解決商業問題。",
   "education": "真理大學 人文與資訊學系",
@@ -39,13 +78,28 @@
       "desc": "操刀寵物食品包裝設計，負責雜誌內頁編排與通路推廣 DM。"
     }
   ],
-  "skills": [
-    "Illustrator",
-    "Photoshop",
-    "InDesign",
-    "Procreate",
-    "Premiere",
-    "Midjourney"
+  "skillGroups": [
+    {
+      "name": "Visual & Graphic Design",
+      "items": [
+        "Illustrator",
+        "Photoshop",
+        "InDesign"
+      ]
+    },
+    {
+      "name": "Illustration & Motion",
+      "items": [
+        "Procreate",
+        "Premiere"
+      ]
+    },
+    {
+      "name": "AI-Assisted Creative",
+      "items": [
+        "Midjourney"
+      ]
+    }
   ],
   "email": "pay62664@gmail.com"
 }

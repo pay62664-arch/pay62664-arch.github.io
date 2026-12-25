@@ -39,15 +39,9 @@ content:
           - name: order
             label: 排序（數字越小越前面；留空就照清單順序）
             type: number
-          - name: featured
-            label: 放在首頁精選
-            type: boolean
-          - name: cover
-            label: 封面圖
-            type: image
-            required: true
           - name: images
-            label: 作品圖（可多張，依序顯示）
+            label: 作品頁圖片（可多張，在分類頁依序往下排）
+            required: true
             type: image
             options:
               multiple: { max: 40 }
@@ -78,6 +72,16 @@ content:
       - { name: roleLine, label: 姓名與職稱, type: string }
       - { name: tagline, label: 自我介紹一句話, type: string }
       - { name: cover, label: 首頁主視覺圖（會轉成網點）, type: image }
+      - { name: aboutCard, label: 首頁「01 個人簡介」卡片圖, type: image }
+      - name: categories
+        label: 作品分類（首頁卡片與分類頁）
+        type: object
+        list: true
+        fields:
+          - { name: num, label: 編號（要和作品的分類編號一樣）, type: string }
+          - { name: zh, label: 中文名稱, type: string }
+          - { name: en, label: 英文名稱, type: string }
+          - { name: image, label: 單元頁圖片, type: image }
       - { name: photo, label: 大頭照, type: image }
       - { name: about, label: 簡介, type: text }
       - { name: education, label: 學歷, type: string }
@@ -90,9 +94,12 @@ content:
           - { name: org, label: 公司或單位, type: string }
           - { name: title, label: 職稱, type: string }
           - { name: desc, label: 工作內容, type: text }
-      - name: skills
-        label: 技能
-        type: string
+      - name: skillGroups
+        label: 技能（分組）
+        type: object
         list: true
+        fields:
+          - { name: name, label: 組別名稱（英文）, type: string }
+          - { name: items, label: 軟體或技能, type: string, list: true }
       - { name: email, label: Email, type: string }
       - { name: phone, label: 電話（留空就不顯示）, type: string }

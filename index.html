@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SHINE ｜ 張邵瑄 作品集</title>
-<meta name="claude:search" content="A brand and visual designer's portfolio website in Swiss graphic style: halftone dots gather into the name on load, a halftone rock reacts to the cursor, and black checker squares sweep between pages. Works are grouped by category, filterable, and open into project pages with full image galleries.">
+<meta name="claude:search" content="A brand and visual designer's portfolio website in Swiss graphic style: halftone dots gather into the name on load, the portfolio cover turns into dots that react to the cursor, seven designed section pages act as category cards, and each category page stacks its works page by page.">
 <meta name="description" content="張邵瑄 Shine 的品牌與視覺設計作品集。">
 <meta property="og:image" content="uploads/cover.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,6 @@
 <header>
   <a class="logo" href="#home" aria-label="首頁"><svg viewBox="0 0 3 3" aria-hidden="true"><rect x="1" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/></svg><span data-site="name">SHINE</span></a>
   <nav aria-label="主選單">
-    <a class="roll" href="#home" data-to="home">Home</a>
     <a class="roll" href="#works" data-to="works">Works</a>
     <a class="roll" href="#about" data-to="about">About</a>
     <a class="roll" href="#contact" data-to="contact">Contact</a>
@@ -38,71 +37,66 @@
       </div>
       <div class="pic wait" id="heroPic">
         <canvas id="hero" aria-label="作品集封面化成網點的主視覺，游標經過時網點會被推開"></canvas>
-        <div class="hint">移動游標推開網點</div>
       </div>
     </div>
 
-    <div class="wrap sec">
-      <h2 class="rv"><span>精選作品</span></h2>
-      <p class="sub">滑過作品，網點會還原成原色。</p>
-      <div class="grid" id="featured"></div>
-    </div>
-
-    <div class="dark"><div class="wrap sec">
-      <h2 class="rv"><span>六個設計領域</span></h2>
-      <p class="sub">點一個領域，看這個分類的作品。</p>
-      <ol class="fields" id="fields"></ol>
+    <div class="dark" id="works"><div class="wrap sec">
+      <div class="shead">
+        <h2 class="rv"><span>Design Project</span></h2>
+        <p>作品分類</p>
+      </div>
+      <div class="units" id="units"></div>
     </div></div>
-  </section>
 
-  <section data-view="works">
     <div class="wrap sec">
-      <h2 class="rv"><span>作品 Works</span></h2>
-      <p class="sub">依分類篩選；下方刻度列會跟著捲動移動。</p>
-      <div class="chips" id="chips" role="group" aria-label="作品分類"></div>
-      <div class="grid" id="allWorks"></div>
+      <div class="split">
+        <h2 class="rv"><span>About</span></h2>
+        <div>
+          <p class="lead" id="homeAbout"></p>
+          <a class="more" href="#about">更多關於我 →</a>
+        </div>
+      </div>
     </div>
-    <div class="ruler" aria-hidden="true"><div class="wrap"><div class="ticks"></div><div class="ptr" id="ptr"></div><div class="rl" id="rl"></div></div></div>
   </section>
 
-  <section data-view="work">
-    <div class="wrap sec" id="detail"></div>
+  <section data-view="cat">
+    <div class="wrap sec" id="cat"></div>
   </section>
 
   <section data-view="about">
-    <div class="wrap sec about">
-      <div>
-        <h2 class="rv"><span>關於 About</span></h2>
-        <img class="who-photo" id="photo" alt="張邵瑄的照片">
-        <p id="aboutText"></p>
-        <p class="sub" id="edu"></p>
-        <div class="nums">
-          <div><b data-count="6">0</b><span>年品牌與視覺經驗</span></div>
-          <div><b data-count="6" id="catCount">0</b><span>個設計領域</span></div>
-          <div><b data-count="0" id="workCount">0</b><span>件作品</span></div>
-        </div>
-        <h3>技能</h3>
-        <ul class="skills" id="skills"></ul>
-      </div>
-      <div>
-        <h3>經歷</h3>
-        <ol class="exp" id="exp"></ol>
-      </div>
-    </div>
-  </section>
-
-  <section data-view="contact">
     <div class="wrap sec">
-      <h2 class="rv"><span>聯絡 Contact</span></h2>
-      <p class="sub">歡迎來信聊聊你的品牌或專案。</p>
-      <p><a class="mail" id="mail" href="#contact"></a></p>
-      <p id="phone"></p>
+      <a class="back" href="#works">← 全部分類</a>
+      <div class="ahead">
+        <p class="num">01 About Me</p>
+        <h1>個人簡介</h1>
+      </div>
+      <div class="split about">
+        <div class="who-col">
+          <img class="who-photo" id="photo" alt="張邵瑄的照片">
+          <p class="who-name">張邵瑄<span>CHANG SHAO XUAN</span></p>
+        </div>
+        <div>
+          <div class="row"><h3>簡介</h3><div><p id="aboutText"></p></div></div>
+          <div class="row"><h3>技能</h3><div class="skills" id="skills"></div></div>
+          <div class="row"><h3>經歷</h3><ol class="exp" id="exp"></ol></div>
+          <div class="row"><h3>學歷</h3><div><p id="edu"></p></div></div>
+        </div>
+      </div>
     </div>
   </section>
 </main>
 
-<footer><div class="wrap"><b>SHINE ｜ 張邵瑄</b><span class="note" id="year"></span></div></footer>
-<div id="toast" role="status"></div>
+<footer id="contact"><div class="wrap">
+  <div class="split">
+    <p class="flabel">Contact<span>聯絡</span></p>
+    <div>
+      <p class="fnote">歡迎來信聊聊你的品牌或專案。</p>
+      <a class="mail" id="mail" href="#contact"></a>
+      <p class="phone" id="phone"></p>
+    </div>
+  </div>
+  <div class="fbar"><b>SHINE ｜ 張邵瑄</b><span id="year"></span></div>
+</div></footer>
 <script src="app.js"></script>
 </body>
 </html>

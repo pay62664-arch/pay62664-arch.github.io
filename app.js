@@ -9,16 +9,17 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 
-/* categories: keep in step with .pages.yml */
-const CATS = [
+/* categories come from site.json; these are used only if that list is missing */
+const DEFAULT_CATS = [
   ['02', '廣告專案設計', 'Advertising Projects'],
   ['03', '品牌識別設計', 'Brand Identity'],
   ['04', '社群與網頁設計', 'Social Media & Web Design'],
   ['05', '字體設計與影像敘事', 'Typography & Visual Narrative'],
   ['06', '包裝與周邊設計', 'Packaging & Brand Collateral'],
   ['07', '刊物編排設計', 'Editorial Design']
-];
-const catOf = id => CATS.find(c => c[0] === id) || [id || '', '', ''];
+].map(([num, zh, en]) => ({ num, zh, en, image: 'uploads/units/' + num + '.jpg' }));
+let CATS = DEFAULT_CATS;
+const catOf = id => CATS.find(c => c.num === id);
 
 /* paths saved by the CMS may start with "/"; the site can live in a sub-folder, so make them relative */
 function src(p) {
@@ -31,6 +32,8 @@ const slugify = (w, i) => {
   return s || 'work-' + (i + 1);
 };
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function img(path, alt, eager) { const i = new Image(); i.src = src(path); i.alt = alt || ''; i.decoding = 'async'; if (!eager) i.loading = 'lazy'; return i; }
+const jt = (tag, text) => el(tag, 'jt', text);
 
 /* ---------- noise for the hero rock ---------- */
 function hash(x, y) {
@@ -121,40 +124,6 @@ function Halftone(box, canvas, field) {
   };
 }
 
-/* ---------- work cards: the cover is turned into halftone automatically ---------- */
-function halftoneFrom(img, dst, gap) {
-  const w = 600, h = 450, c = dst.getContext('2d');
-  dst.width = w; dst.height = h;
-  const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h;
-  const t = tmp.getContext('2d');
-  const s = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * s, ih = img.naturalHeight * s;
-  t.fillStyle = '#fff'; t.fillRect(0, 0, w, h);
-  t.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
-  let d;
-  try { d = t.getImageData(0, 0, w, h).data; } catch (e) { dst.remove(); return; }
-  c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.fillStyle = '#0a0a0a'; c.beginPath();
-  for (let y = gap / 2; y < h; y += gap) for (let x = gap / 2; x < w; x += gap) {
-    const i = ((y | 0) * w + (x | 0)) * 4, lum = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255;
-    const r = Math.sqrt(1 - lum) * gap * .62;
-    if (r > .4) { c.moveTo(x + r, y); c.arc(x, y, r, 0, 6.2832); }
-  }
-  c.fill();
-}
-function card(w) {
-  const a = el('a', 'card'); a.href = '#w-' + w._slug;
-  const im = el('div', 'im');
-  const img = new Image(); img.className = 'art'; img.alt = w.title || ''; img.loading = 'lazy'; img.decoding = 'async';
-  const ht = el('canvas', 'ht'); ht.setAttribute('aria-hidden', 'true');
-  img.addEventListener('load', () => halftoneFrom(img, ht, 8), { once: true });
-  img.addEventListener('error', () => ht.remove(), { once: true });
-  img.src = src(w.cover || (w.images || [])[0]);
-  im.append(img, ht);
-  const cap = el('div', 'cap');
-  cap.append(el('span', 'n', w.category || ''), el('b', null, w.title || ''), el('span', null, catOf(w.category)[1]));
-  a.append(im, cap);
-  return a;
-}
-
 /* ---------- checker page change ---------- */
 const wipe = $('#wipe');
 let wipeMax = 0;
@@ -168,108 +137,142 @@ function buildWipe() {
 }
 
 /* ---------- data ---------- */
-let WORKS = [], SITE = {}, filter = null;
+let WORKS = [], SITE = {};
+const worksIn = num => WORKS.filter(w => w.category === num);
 
 function renderSite() {
   $$('[data-site]').forEach(e => { const v = SITE[e.dataset.site]; if (v) e.textContent = v; });
   document.title = (SITE.name || 'SHINE').toUpperCase() + ' ｜ 張邵瑄 作品集';
   const photo = $('#photo');
   if (SITE.photo) photo.src = src(SITE.photo); else photo.remove();
+  $('#homeAbout').textContent = SITE.about || '';
+  $('#homeAbout').classList.add('jt');
   $('#aboutText').textContent = SITE.about || '';
-  $('#edu').textContent = SITE.education ? '學歷：' + SITE.education : '';
-  $('#skills').replaceChildren(...(SITE.skills || []).map(s => el('li', null, s)));
+  $('#aboutText').classList.add('jt');
+  $('#edu').textContent = SITE.education || '';
+  const groups = Array.isArray(SITE.skillGroups) && SITE.skillGroups.length ? SITE.skillGroups
+    : [{ name: '', items: SITE.skills || [] }];
+  $('#skills').replaceChildren(...groups.map(g => {
+    const d = el('div'), ul = el('ul');
+    (g.items || []).forEach(s => ul.append(el('li', null, s)));
+    d.append(el('b', null, g.name || ''), ul); return d;
+  }));
   $('#exp').replaceChildren(...(SITE.experience || []).map(x => {
     const li = el('li'); li.append(el('span', 'y', x.years || ''));
-    const b = el('b', null, [x.org, x.title].filter(Boolean).join('｜')); li.append(b);
-    if (x.desc) li.append(el('p', null, x.desc));
+    li.append(el('b', null, [x.org, x.title].filter(Boolean).join('｜')));
+    if (x.desc) { const p = jt('p', x.desc); li.append(p); }
     return li;
   }));
   const mail = $('#mail');
   if (SITE.email) { mail.textContent = SITE.email; mail.href = 'mailto:' + SITE.email; } else mail.remove();
-  $('#phone').textContent = SITE.phone ? '電話：' + SITE.phone : '';
+  $('#phone').textContent = SITE.phone || '';
   $('#year').textContent = '© ' + new Date().getFullYear();
-  $('#workCount').dataset.count = WORKS.length;
-  $('#catCount').dataset.count = CATS.filter(c => WORKS.some(w => w.category === c[0])).length;
 }
 
-function renderLists() {
-  $('#fields').replaceChildren(...CATS.map(c => {
-    const li = el('li'), a = el('a'); a.href = '#works'; a.style.textDecoration = 'none'; a.style.display = 'contents';
-    a.addEventListener('click', () => { filter = c[0]; renderWorks(); });
-    a.append(el('span', 'n', c[0]), el('span', 'zh', c[1]), el('span', 'en', c[2]));
-    li.append(a); return li;
-  }));
-  const feat = WORKS.filter(w => w.featured);
-  $('#featured').replaceChildren(...(feat.length ? feat : WORKS).slice(0, 6).map(card));
-  const chip = (id, label) => { const b = el('button', null, label); b.type = 'button'; b.dataset.c = id ?? ''; b.addEventListener('click', () => { filter = id; renderWorks(); }); return b; };
-  $('#chips').replaceChildren(chip(null, '全部'), ...CATS.map(c => chip(c[0], c[0] + ' ' + c[1])));
-  $('#rl').replaceChildren(...CATS.map(c => { const b = chip(c[0], c[0]); b.title = c[1]; return b; }));
-  renderWorks();
+/* the seven section pages: 01 is About, the rest open a category */
+function unitCard(href, image, num, en, zh, k) {
+  const a = el('a', 'u'); a.href = href; a.style.setProperty('--k', k);
+  const im = el('div', 'im'); im.append(img(image, num + ' ' + zh));
+  const t = el('div', 't'); t.append(el('b', null, en), el('span', 'zh', zh), el('span', 'go', '→'));
+  t.lastChild.setAttribute('aria-hidden', 'true');
+  a.append(im, t); return a;
 }
-function renderWorks() {
-  const g = $('#allWorks');
-  g.classList.add('fade');
-  setTimeout(() => {
-    g.replaceChildren(...WORKS.filter(w => !filter || w.category === filter).map(card));
-    requestAnimationFrame(() => g.classList.remove('fade'));
-    $$('#chips button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.c || null) === filter)));
-    $$('#rl button').forEach(b => b.classList.toggle('on', b.dataset.c === filter));
-    updateRuler();
-  }, RM ? 0 : 280);
+function renderUnits() {
+  const cards = [unitCard('#about', SITE.aboutCard || 'uploads/units/01.jpg', '01', 'About Me', '個人簡介', 0)];
+  CATS.forEach((c, i) => cards.push(unitCard('#c-' + c.num, c.image, c.num, c.en, c.zh, i + 1)));
+  $('#units').replaceChildren(...cards);
 }
-function renderDetail(slug) {
-  const i = WORKS.findIndex(w => w._slug === slug), box = $('#detail');
+
+/* a category page: its section page, a list of works, then every work page by page */
+function renderCat(num) {
+  const i = CATS.findIndex(c => c.num === num), box = $('#cat');
   if (i < 0) return false;
-  const w = WORKS[i], c = catOf(w.category);
-  const back = el('a', 'back', '← 全部作品'); back.href = '#works';
-  const head = el('div', 'dhead');
-  head.append(el('p', 'num', c[0] + ' ' + c[2]), el('h1', null, w.title || ''));
-  const meta = el('dl', 'meta');
-  [['分類', c[1]], ['客戶', w.client], ['年份', w.year], ['負責', w.role]].forEach(([k, v]) => { if (v) meta.append(el('dt', null, k), el('dd', null, v)); });
-  const text = el('div', 'body');
-  if (w.summary) text.append(el('p', null, w.summary));
-  String(w.body || '').split(/\n\s*\n/).filter(s => s.trim()).forEach(t => text.append(el('p', null, t.trim())));
-  const body = el('div', 'dgrid'); body.append(text, meta);
-  const gal = el('div', 'gallery');
-  const list = (w.images && w.images.length ? w.images : [w.cover]).filter(Boolean);
-  list.forEach((p, k) => { const im = new Image(); im.src = src(p); im.alt = (w.title || '') + ' ' + (k + 1); im.loading = k ? 'lazy' : 'eager'; im.decoding = 'async'; gal.append(im); });
+  const c = CATS[i], list = worksIn(num);
+  const back = el('a', 'back', '← 全部分類'); back.href = '#works';
+  const out = [back];
+  if (c.image) { const b = img(c.image, c.num + ' ' + c.zh, true); b.className = 'banner'; out.push(b); }
+  const head = el('div', 'chead'), left = el('div');
+  left.append(el('p', 'num', c.num + ' / ' + String(list.length).padStart(2, '0') + ' Works'), el('h1', null, c.en), el('p', 'zh', c.zh));
+  const toc = el('ol', 'toc');
+  list.forEach(w => {
+    const li = el('li'), a = el('a'); a.href = '#w-' + w._slug;
+    a.append(el('span', null, w.title || ''), el('small', null, [w.client, w.year].filter(Boolean).join('｜')));
+    li.append(a); toc.append(li);
+  });
+  head.append(left, toc); out.push(head);
+  if (!list.length) out.push(el('p', 'empty', '這個分類的作品整理中。'));
+  list.forEach((w, k) => {
+    const art = el('article', 'work'); art.dataset.slug = w._slug;
+    const wh = el('div', 'whead'), h = el('h2');
+    h.append(el('span', 'wn', String(k + 1).padStart(2, '0')), document.createTextNode(w.title || ''));
+    const right = el('div'), body = el('div', 'body');
+    if (w.summary) body.append(jt('p', w.summary));
+    String(w.body || '').split(/\n\s*\n/).filter(s => s.trim()).forEach(t => body.append(jt('p', t.trim())));
+    if (body.childNodes.length) right.append(body);
+    const meta = el('dl', 'meta');
+    [['客戶', w.client], ['年份', w.year], ['負責', w.role]].forEach(([kk, v]) => { if (v) meta.append(el('dt', null, kk), el('dd', null, v)); });
+    if (meta.childNodes.length) right.append(meta);
+    wh.append(h, right);
+    const gal = el('div', 'gallery');
+    (w.images && w.images.length ? w.images : [w.cover]).filter(Boolean)
+      .forEach((p, n) => gal.append(img(p, (w.title || '') + ' ' + (n + 1), false)));
+    art.append(wh, gal); out.push(art);
+  });
   const pager = el('div', 'pager');
-  const link = (j, lab) => { const x = WORKS[(j + WORKS.length) % WORKS.length], a = el('a'); a.href = '#w-' + x._slug; a.append(el('small', null, lab), el('span', null, x.title)); return a; };
-  if (WORKS.length > 1) pager.append(link(i - 1, '上一件'), link(i + 1, '下一件'));
-  box.replaceChildren(back, head, body, gal, pager);
+  const link = (j, lab) => { const x = CATS[(j + CATS.length) % CATS.length], a = el('a'); a.href = '#c-' + x.num; a.append(el('small', null, lab), el('span', null, x.num + ' ' + x.en)); return a; };
+  if (CATS.length > 1) pager.append(link(i - 1, '← 上一個分類'), link(i + 1, '下一個分類 →'));
+  out.push(pager);
+  box.replaceChildren(...out);
   return true;
 }
 
-/* ---------- views ---------- */
+/* ---------- views: home, about, c-02 … c-07; works / contact / w-slug are places to scroll to ---------- */
 let current = null, busy = false, hero = null;
-function viewOf(h) {
-  if (/^w-[a-z0-9-]+$/.test(h)) return h;
-  return ['home', 'works', 'about', 'contact'].includes(h) ? h : 'home';
+function route(h) {
+  if (/^c-\d+$/.test(h) && catOf(h.slice(2))) return { view: h, to: null };
+  if (/^w-[a-z0-9-]+$/.test(h)) { const w = WORKS.find(x => x._slug === h.slice(2)); if (w && catOf(w.category)) return { view: 'c-' + w.category, to: '.work[data-slug="' + w._slug + '"]' }; }
+  if (h === 'about') return { view: 'about', to: null };
+  if (h === 'works') return { view: 'home', to: '#works' };
+  if (h === 'contact') return { view: current || 'home', to: '#contact' };
+  return { view: 'home', to: null };
 }
 function show(v) {
   let section = v;
-  if (v.startsWith('w-')) { if (renderDetail(v.slice(2))) section = 'work'; else { v = 'works'; section = 'works'; } }
+  if (v.startsWith('c-')) { renderCat(v.slice(2)); section = 'cat'; }
   $$('[data-view]').forEach(s => s.classList.toggle('show', s.dataset.view === section));
-  $$('nav a').forEach(a => { if (a.dataset.to === section || (section === 'work' && a.dataset.to === 'works')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   current = v; scrollTo(0, 0);
   if (section === 'home' && hero) hero.build();
-  observeReveals(); updateRuler();
+  observeReveals();
 }
-async function go(v) {
-  v = viewOf(v);
-  if (v === current || busy) return;
-  if (RM || current === null) { show(v); return; }
-  busy = true;
-  wipe.classList.add('on'); await sleep(wipeMax);
-  show(v); await sleep(80);
-  wipe.classList.remove('on'); await sleep(wipeMax);
-  busy = false;
-  const want = viewOf(location.hash.slice(1));
-  if (want !== current) go(want);
+function markNav(h) {
+  const on = h === 'about' ? 'about' : h === 'contact' ? 'contact' : (h === 'works' || /^[cw]-/.test(h)) ? 'works' : '';
+  $$('nav a').forEach(a => { if (a.dataset.to === on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
+function scrollToTarget(sel) {
+  const t = sel && $(sel); if (!t) return;
+  const y = t.getBoundingClientRect().top + scrollY - ($('header').offsetHeight || 0);
+  scrollTo({ top: Math.max(0, y), behavior: RM ? 'auto' : 'smooth' });
+}
+async function go(h) {
+  const r = route(h); markNav(h);
+  if (busy) return;
+  if (r.view !== current) {
+    if (RM || current === null) show(r.view);
+    else {
+      busy = true;
+      wipe.classList.add('on'); await sleep(wipeMax);
+      show(r.view); await sleep(80);
+      wipe.classList.remove('on'); await sleep(wipeMax);
+      busy = false;
+      const want = location.hash.slice(1);
+      if (route(want).view !== current) return go(want);
+    }
+  }
+  if (r.to) requestAnimationFrame(() => scrollToTarget(r.to));
 }
 addEventListener('hashchange', () => go(location.hash.slice(1)));
 
-/* ---------- reveals, rolls, counters ---------- */
+/* ---------- reveals and rolling menu letters ---------- */
 $$('.roll').forEach(a => {
   const t = a.textContent; a.setAttribute('aria-label', t); a.textContent = '';
   [...t].forEach((ch, i) => {
@@ -279,23 +282,9 @@ $$('.roll').forEach(a => {
 });
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
-  const t = e.target; io.unobserve(t);
-  if (t.classList.contains('rv')) t.classList.add('in');
-  if (t.dataset.count) {
-    const n = +t.dataset.count, t0 = performance.now();
-    const step = now => { const k = clamp((now - t0) / 1200, 0, 1); t.textContent = Math.round(easeOut(k) * n); if (k < 1) requestAnimationFrame(step); };
-    if (RM) t.textContent = n; else requestAnimationFrame(step);
-  }
-}), { threshold: .35 });
-function observeReveals() { $$('[data-view].show .rv:not(.in), [data-view].show [data-count]').forEach(e => io.observe(e)); }
-
-function updateRuler() {
-  if (current !== 'works') return;
-  const g = $('#allWorks').getBoundingClientRect(), track = $('.ticks').getBoundingClientRect();
-  const k = clamp((innerHeight * .6 - g.top) / Math.max(1, g.height), 0, 1);
-  $('#ptr').style.left = (track.left - $('.ruler .wrap').getBoundingClientRect().left + k * track.width) + 'px';
-}
-addEventListener('scroll', updateRuler, { passive: true });
+  io.unobserve(e.target); e.target.classList.add('in');
+}), { threshold: .2 });
+function observeReveals() { $$('[data-view].show .rv:not(.in), [data-view].show .units:not(.in)').forEach(e => io.observe(e)); }
 
 /* ---------- intro: squares gather into the name, then fly into the hero ---------- */
 let seen = false;
@@ -358,6 +347,8 @@ async function boot() {
   try {
     const [w, s] = await Promise.all([load('content/works.json'), load('content/site.json')]);
     SITE = s || {};
+    if (Array.isArray(SITE.categories) && SITE.categories.length)
+      CATS = SITE.categories.filter(c => c && c.num).map(c => ({ num: String(c.num), zh: c.zh || '', en: c.en || '', image: c.image || '' }));
     WORKS = (w && Array.isArray(w.works) ? w.works : []).filter(x => x && (x.cover || (x.images || []).length));
     WORKS = WORKS.map((x, i) => [x, i]).sort((a, b) => {
       const oa = Number.isFinite(+a[0].order) && a[0].order !== '' && a[0].order != null ? +a[0].order : 1e9 + a[1];
@@ -367,10 +358,10 @@ async function boot() {
     const used = new Set();
     WORKS.forEach((x, i) => { let s2 = slugify(x, i); while (used.has(s2)) s2 += '-' + (i + 1); used.add(s2); x._slug = s2; });
   } catch (e) {
-    const m = el('p', 'err', '作品資料讀取失敗，請稍後重新整理。'); $('#featured').replaceChildren(m);
+    $('#units').replaceChildren(el('p', 'err', '作品資料讀取失敗，請稍後重新整理。'));
   }
-  renderSite(); renderLists();
-  show(viewOf(location.hash.slice(1)));
+  renderSite(); renderUnits();
+  await go(location.hash.slice(1));
   const coverImg = SITE.cover ? await Promise.race([loadImg(src(SITE.cover)), sleep(3000).then(() => null)]) : null;
   hero = Halftone($('#heroPic'), $('#hero'), (coverImg && imageField(coverImg)) || rockField);
   await Promise.race([Promise.all([document.fonts.load('600 100px Archivo')]), sleep(1500)]).catch(() => {});
