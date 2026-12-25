@@ -459,6 +459,53 @@ async function entrance() {
   sc.forEach((e, i) => setTimeout(() => scramble(e, e.dataset.t || e.textContent, 700 + i * 60), RM ? 0 : i * 70));
 }
 
+/* ---------- custom cursor (desktop with a mouse only; off for touch and reduced motion) ---------- */
+function initCursor() {
+  if (RM || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const cur = $('#cursor'); if (!cur) return;
+  const ring = cur.querySelector('.cur-ring'), dot = cur.querySelector('.cur-dot'), lab = cur.querySelector('.cur-label');
+  const LERP = .14, BASE = 52;
+  let x = -200, y = -200, rx = x, ry = y, size = BASE, want = BASE, press = 1, wantPress = 1, mode = '', seenMouse = false;
+  /* one listener on the document, so cards made later (and on other pages) are covered */
+  function stateAt(t) {
+    if (!t || !t.closest) return;
+    let label = '', s = BASE;
+    if (t.closest('#units .u')) { label = 'VIEW \u2197'; s = 90; }
+    else if (t.closest('#mail')) { label = 'MAIL \u2197'; s = 90; }
+    else if (t.closest('header nav a')) s = 32;
+    want = s;
+    cur.classList.toggle('dark', !!t.closest('.dark, footer'));
+    if (label !== mode) {
+      mode = label; cur.classList.toggle('label', !!label);
+      if (label) scramble(lab, label, 420);
+    }
+  }
+  const recheck = () => { if (seenMouse) stateAt(document.elementFromPoint(x, y)); };
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    x = e.clientX; y = e.clientY;
+    if (!seenMouse) { seenMouse = true; rx = x; ry = y; document.documentElement.classList.add('has-cursor'); }
+    cur.classList.add('on');
+    stateAt(e.target);
+  }, { passive: true });
+  document.addEventListener('pointerdown', e => { if (!e.pointerType || e.pointerType === 'mouse') wantPress = .85; });
+  addEventListener('pointerup', () => { wantPress = 1; });
+  document.documentElement.addEventListener('mouseleave', () => cur.classList.remove('on'));
+  addEventListener('blur', () => cur.classList.remove('on'));
+  addEventListener('scroll', recheck, { passive: true });
+  addEventListener('hashchange', () => { setTimeout(recheck, 50); setTimeout(recheck, wipeMax * 2 + 200); });
+  (function loop() {
+    rx += (x - rx) * LERP; ry += (y - ry) * LERP;
+    size += (want - size) * .18; press += (wantPress - press) * .35;
+    if (Math.abs(press - .85) < .02 && wantPress === .85 && !document.querySelector(':active')) wantPress = 1;
+    ring.style.width = ring.style.height = size + 'px';
+    ring.style.transform = `translate3d(${rx - size / 2}px,${ry - size / 2}px,0) scale(${press})`;
+    dot.style.transform = `translate3d(${x - 6}px,${y - 6}px,0) scale(${press})`;
+    requestAnimationFrame(loop);
+  })();
+}
+initCursor();
+
 /* ---------- boot ---------- */
 async function load(path) { const r = await fetch(path, { cache: 'no-cache' }); if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); }
 async function boot() {

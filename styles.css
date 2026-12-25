@@ -191,6 +191,19 @@ main,footer{position:relative;z-index:1}
 .clock{margin:24px 0 0;font:500 12px/20px var(--wide);letter-spacing:.2em;color:#bdbdbd;font-variant-numeric:tabular-nums}
 .clock span{color:var(--paper)}
 
+/* custom cursor: a frosted ring that trails the pointer, the logo's pixel cross exactly on it */
+#cursor{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0;transition:opacity .35s}
+#cursor.on{opacity:1}
+.cur-ring{position:absolute;left:0;top:0;width:52px;height:52px;border-radius:50%;background:rgba(10,10,10,.07);border:1px solid rgba(10,10,10,.16);-webkit-backdrop-filter:blur(6px) saturate(1.15);backdrop-filter:blur(6px) saturate(1.15);will-change:transform,width,height;transition:background .3s,border-color .3s}
+.cur-dot{position:absolute;left:0;top:0;width:12px;height:12px;color:#0a0a0a;will-change:transform;transition:color .3s}
+.cur-dot svg{display:block;width:12px;height:12px;fill:currentColor;transition:opacity .2s,transform .2s}
+.cur-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font:500 11px/1 var(--wide);letter-spacing:.14em;opacity:0;transition:opacity .2s}
+#cursor.dark .cur-ring{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28)}
+#cursor.dark .cur-dot{color:#fff}
+#cursor.label .cur-dot svg{opacity:0;transform:scale(.5)}
+#cursor.label .cur-label{opacity:1}
+html.has-cursor,html.has-cursor *{cursor:none!important}
+
 /* overlays */
 #wipe{position:fixed;inset:0;z-index:55;display:grid;pointer-events:none;overflow:hidden}
 #wipe i{transform:scale(0);transition:transform .26s cubic-bezier(.6,0,.3,1);transition-delay:var(--d)}
