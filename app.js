@@ -273,7 +273,7 @@ function renderCat(num) {
   const c = CATS[i], list = worksIn(num);
   const back = el('a', 'back', '← 全部分類'); back.href = '#works';
   const out = [back];
-  if (c.image) { const b = img(c.image, c.num + ' ' + c.zh, true); b.className = 'banner rimg'; out.push(b); }
+  if (c.image) { const b = img(c.image, c.num + ' ' + c.zh, true); b.className = 'banner'; out.push(b); }
   const head = el('div', 'chead'), left = el('div');
   const numLine = el('p', 'num', c.num + ' / ' + String(list.length).padStart(2, '0') + ' Works'), h1 = el('h1', null, c.en);
   splitRise(h1); left.append(numLine, h1, el('p', 'zh', c.zh));
@@ -300,7 +300,7 @@ function renderCat(num) {
     wh.append(h, right);
     const gal = el('div', 'gallery');
     (w.images && w.images.length ? w.images : [w.cover]).filter(Boolean)
-      .forEach((p, n) => { const im = img(p, (w.title || '') + ' ' + (n + 1), false); im.classList.add('rimg'); gal.append(im); });
+      .forEach((p, n) => { const im = img(p, (w.title || '') + ' ' + (n + 1), false); gal.append(im); });
     art.append(wh, gal); out.push(art);
   });
   const pager = el('div', 'pager');
@@ -367,7 +367,7 @@ $$('.roll').forEach(a => {
 });
 /* reveal what has scrolled into view. Everything is visible without this; it only adds the animation.
    Measured directly on scroll (no IntersectionObserver), so a clipped element can never get stuck hidden. */
-const REVEAL = '[data-view].show .rv:not(.in):not(.hname):not(.hline), [data-view].show .units:not(.in), [data-view].show .rimg:not(.in), .flabel:not(.in)';
+const REVEAL = '[data-view].show .rv:not(.in):not(.hname):not(.hline), .flabel:not(.in)';
 function revealCheck() {
   const vh = innerHeight;
   $$(REVEAL).forEach(t => {
