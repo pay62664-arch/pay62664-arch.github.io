@@ -474,9 +474,9 @@ function initCursor() {
     else if (t.closest('#mail')) { label = 'MAIL \u2197'; s = 90; }
     else if (t.closest('header nav a')) s = 32;
     want = s;
-    cur.classList.toggle('dark', !!t.closest('.dark, footer'));
+    cur.classList.toggle('is-dark', !!t.closest('.dark, footer'));
     if (label !== mode) {
-      mode = label; cur.classList.toggle('label', !!label);
+      mode = label; cur.classList.toggle('is-label', !!label);
       if (label) scramble(lab, label, 420);
     }
   }
