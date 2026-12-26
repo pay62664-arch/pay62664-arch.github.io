@@ -541,7 +541,7 @@ async function boot() {
   splitRise($('.hname')); splitRise($('.hline'));
   const loading = loader();
   const coverImg = SITE.cover ? await Promise.race([loadImg(src(SITE.cover)), sleep(3000).then(() => null)]) : null;
-  hero = Halftone($('#heroBox'), $('#hero'), (coverImg && imageField(coverImg, .84, innerWidth > 600 ? .075 : .04)) || rockField, '#cdcdcd', .46);
+  hero = Halftone($('#heroBox'), $('#hero'), (coverImg && imageField(coverImg, .84, innerWidth > 600 ? .075 : .07)) || rockField, '#cdcdcd', .46);
   hero.hide();
   await Promise.race([document.fonts.load('500 100px Archivo'), sleep(1500)]).catch(() => {});
   await loading;
