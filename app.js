@@ -400,12 +400,14 @@ addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);
 $('#toTop').addEventListener('click', () => { scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); $('.logo').focus({ preventScroll: true }); });
 
-let mx = 0, dir = 1;
+let mx = 0, dir = 1, mqFrame = 0, mqOn = false, mqHalf = 1;
 function marquee() {
   const mt = $('#marq');
-  if (mt && mt.offsetParent && !RM) {
+  /* layout is read only every 30 frames, so the cursor and the marquee never force a reflow on every frame */
+  if (mt && mqFrame++ % 30 === 0) { mqOn = !!mt.offsetParent; mqHalf = mt.scrollWidth / 2 || 1; }
+  if (mt && mqOn && !RM) {
     if (Math.abs(vel) > .5) dir = vel > 0 ? 1 : -1;
-    const half = mt.scrollWidth / 2 || 1;
+    const half = mqHalf;
     mx -= dir * (.6 + Math.min(Math.abs(vel), 60) * .5);
     mx = ((mx % half) - half) % half;
     mt.style.transform = `translate3d(${mx}px,0,0)`;
@@ -464,7 +466,7 @@ function initCursor() {
   if (RM || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const cur = $('#cursor'); if (!cur) return;
   const ring = cur.querySelector('.cur-ring'), dot = cur.querySelector('.cur-dot'), lab = cur.querySelector('.cur-label');
-  const LERP = .14, BASE = 52;
+  const LERP = .32, BASE = 52;   /* outer ring follow, per 60fps frame; scaled by real frame time below */
   let x = -200, y = -200, rx = x, ry = y, size = BASE, want = BASE, press = 1, wantPress = 1, mode = '', seenMouse = false;
   /* one listener on the document, so cards made later (and on other pages) are covered */
   function stateAt(t) {
@@ -494,11 +496,16 @@ function initCursor() {
   addEventListener('blur', () => cur.classList.remove('on'));
   addEventListener('scroll', recheck, { passive: true });
   addEventListener('hashchange', () => { setTimeout(recheck, 50); setTimeout(recheck, wipeMax * 2 + 200); });
-  (function loop() {
-    rx += (x - rx) * LERP; ry += (y - ry) * LERP;
-    size += (want - size) * .18; press += (wantPress - press) * .35;
+  let last = performance.now(), drawn = -1;
+  const ease = (k, f) => 1 - Math.pow(1 - k, f);
+  (function loop(now) {
+    now = now || performance.now();
+    const f = Math.min((now - last) / 16.667, 4); last = now;   /* same feel at 60Hz and 120Hz */
+    rx += (x - rx) * ease(LERP, f); ry += (y - ry) * ease(LERP, f);
+    if (Math.abs(x - rx) < .1 && Math.abs(y - ry) < .1) { rx = x; ry = y; }
+    size += (want - size) * ease(.22, f); press += (wantPress - press) * ease(.35, f);
     if (Math.abs(press - .85) < .02 && wantPress === .85 && !document.querySelector(':active')) wantPress = 1;
-    ring.style.width = ring.style.height = size + 'px';
+    if (Math.abs(size - drawn) > .05) { drawn = size; ring.style.width = ring.style.height = size + 'px'; }
     ring.style.transform = `translate3d(${rx - size / 2}px,${ry - size / 2}px,0) scale(${press})`;
     dot.style.transform = `translate3d(${x - 6}px,${y - 6}px,0) scale(${press})`;
     requestAnimationFrame(loop);
