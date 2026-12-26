@@ -108,15 +108,15 @@ function fbm(x, y) { let s = 0, a = .5, f = 1; for (let i = 0; i < 5; i++) { s +
 function loadImg(url) {
   return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; });
 }
-function imageField(img, scale) {
-  scale = scale || 1;
+function imageField(img, scale, lift) {
+  scale = scale || 1; lift = lift || 0;
   const iw = 420, ih = Math.round(img.naturalHeight / img.naturalWidth * iw);
   const c = document.createElement('canvas'); c.width = iw; c.height = ih;
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, iw, ih); x.drawImage(img, 0, 0, iw, ih);
   let px; try { px = x.getImageData(0, 0, iw, ih).data; } catch (e) { return null; }
   return (u, v, W, H) => {
     const sc = Math.min(W / iw, H / ih) * scale, dw = iw * sc, dh = ih * sc;
-    const fx = (u * W - (W - dw) / 2) / dw, fy = (v * H - (H - dh) / 2) / dh;
+    const fx = (u * W - (W - dw) / 2) / dw, fy = ((v + lift) * H - (H - dh) / 2) / dh;
     if (fx < 0 || fy < 0 || fx >= 1 || fy >= 1) return 0;
     const i = ((fy * ih | 0) * iw + (fx * iw | 0)) * 4;
     return 1 - (px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11) / 255;
@@ -194,11 +194,12 @@ function buildGeo() {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const ps = [];
   [.25, .5, .75].forEach((k, i) => ps.push([`M0 ${H * k}H${W}`, 'row', i * .08]));
-  const s = Math.min(H * .3, W * .2), cx = W / 2, cy = H / 2;
-  const sq = (x, y) => `M${x} ${y}h${s}v${s}h${-s}Z`;
-  ps.push([sq(cx - s * 1.5, cy - s * 1.5) .replace(/h.*Z/, `h${s * 3}v${s * 3}h${-s * 3}Z`), '', .2]);
-  ps.push([`M${cx - s * 1.5} ${cy - s * 1.5}L${cx + s * 1.5} ${cy + s * 1.5}M${cx + s * 1.5} ${cy - s * 1.5}L${cx - s * 1.5} ${cy + s * 1.5}`, '', .35]);
-  [[0, -1], [-1, 0], [1, 0], [0, 1]].forEach(([u, v], i) => ps.push([sq(cx + (u - .5) * s, cy + (v - .5) * s), '', .45 + i * .12]));
+  /* where the big square used to be, only its four corners stay: 12px registration crosses */
+  const s = Math.min(H * .3, W * .2), cx = W / 2, cy = H / 2, h = s * 1.5;
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([u, v], i) => {
+    const x = Math.round(cx + u * h) + .5, y = Math.round(cy + v * h) + .5;
+    ps.push([`M${x - 6} ${y}h12M${x} ${y - 6}v12`, 'mark', .3 + i * .1]);
+  });
   svg.innerHTML = ps.map(([d, cls, dl]) => `<path pathLength="1" d="${d}" class="${cls}" style="--d:${dl}s"/>`).join('');
 }
 addEventListener('resize', buildGeo);
@@ -540,7 +541,7 @@ async function boot() {
   splitRise($('.hname')); splitRise($('.hline'));
   const loading = loader();
   const coverImg = SITE.cover ? await Promise.race([loadImg(src(SITE.cover)), sleep(3000).then(() => null)]) : null;
-  hero = Halftone($('#heroBox'), $('#hero'), (coverImg && imageField(coverImg, .84)) || rockField, '#cdcdcd', .46);
+  hero = Halftone($('#heroBox'), $('#hero'), (coverImg && imageField(coverImg, .84, innerWidth > 600 ? .075 : .04)) || rockField, '#cdcdcd', .46);
   hero.hide();
   await Promise.race([document.fonts.load('500 100px Archivo'), sleep(1500)]).catch(() => {});
   await loading;
